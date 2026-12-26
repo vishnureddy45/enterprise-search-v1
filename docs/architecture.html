@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Enterprise Search — Architecture &amp; Design</title>
+<style>
+  :root {
+    --bg:#0f1420; --panel:#161d2e; --panel2:#1d2740; --ink:#e7ecf5; --muted:#9fb0cc;
+    --line:#2a3650; --accent:#5aa9ff; --accent2:#7ee0b8; --warn:#ffc46b; --bad:#ff8a8a;
+    --chip:#223052;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .wrap { display:grid; grid-template-columns:260px 1fr; max-width:1280px; margin:0 auto; }
+  nav {
+    position:sticky; top:0; align-self:start; height:100vh; overflow:auto;
+    padding:28px 18px; border-right:1px solid var(--line); background:var(--panel);
+  }
+  nav h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:18px 0 8px; }
+  nav a { display:block; color:var(--muted); padding:5px 10px; border-radius:7px; font-size:13.5px; }
+  nav a:hover { background:var(--panel2); color:var(--ink); text-decoration:none; }
+  main { padding:40px 48px 120px; min-width:0; }
+  header.hero { border-bottom:1px solid var(--line); padding-bottom:26px; margin-bottom:34px; }
+  .badge { display:inline-block; background:var(--chip); color:var(--accent2); border:1px solid var(--line);
+           border-radius:999px; padding:3px 12px; font-size:12px; letter-spacing:.04em; margin-bottom:14px; }
+  h1 { font-size:34px; margin:6px 0 10px; letter-spacing:-.02em; }
+  h2.sec { font-size:24px; margin:48px 0 14px; padding-top:12px; border-top:1px solid var(--line); }
+  h3 { font-size:18px; margin:26px 0 8px; color:#cfe0ff; }
+  p.lead { font-size:17px; color:var(--muted); max-width:70ch; }
+  .muted { color:var(--muted); }
+  code { background:#0b0f18; border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:13px;
+         font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; color:#d8e3ff; }
+  pre { background:#0b0f18; border:1px solid var(--line); border-radius:10px; padding:16px 18px; overflow:auto;
+        font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:13px; line-height:1.55; color:#cdd9f2; }
+  table { border-collapse:collapse; width:100%; margin:16px 0; font-size:14px; }
+  th,td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  tbody tr:hover { background:var(--panel); }
+  .grid { display:grid; gap:14px; }
+  .g2 { grid-template-columns:1fr 1fr; }
+  .g3 { grid-template-columns:repeat(3,1fr); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .card h4 { margin:0 0 6px; font-size:15px; color:#eaf1ff; }
+  .card .k { color:var(--accent2); font-size:12.5px; }
+  .pill { display:inline-block; background:var(--chip); border:1px solid var(--line); border-radius:6px;
+          padding:2px 9px; font-size:12px; color:#cfe0ff; margin:2px 4px 2px 0; }
+  .note { border-left:3px solid var(--accent); background:var(--panel); padding:12px 16px; border-radius:0 8px 8px 0; margin:16px 0; }
+  .note.warn { border-left-color:var(--warn); }
+  .note.good { border-left-color:var(--accent2); }
+  .kpi { display:flex; gap:14px; flex-wrap:wrap; margin:14px 0; }
+  .kpi .box { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 18px; min-width:150px; }
+  .kpi .box .n { font-size:26px; font-weight:700; color:var(--accent2); }
+  .kpi .box .l { font-size:12.5px; color:var(--muted); }
+  figure { margin:20px 0; }
+  figcaption { color:var(--muted); font-size:13px; margin-top:8px; text-align:center; }
+  .flow { width:100%; height:auto; background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+  .tag-free { color:var(--accent2); } .tag-paid { color:var(--warn); }
+  ul.clean { padding-left:20px; } ul.clean li { margin:5px 0; }
+  .foot { margin-top:60px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+  @media (max-width:900px){ .wrap{grid-template-columns:1fr} nav{display:none} main{padding:24px} .g2,.g3{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <strong style="font-size:15px">Enterprise Search</strong>
+  <div class="muted" style="font-size:12px;margin-top:2px">Architecture &amp; Design</div>
+  <h2>Contents</h2>
+  <a href="#overview">1. Overview</a>
+  <a href="#usecases">2. Use cases</a>
+  <a href="#architecture">3. Architecture</a>
+  <a href="#stack">4. Tech stack &amp; why</a>
+  <a href="#components">5. Components</a>
+  <a href="#ingest">6. Ingestion flow</a>
+  <a href="#query">7. Query flow</a>
+  <a href="#citations">8. Citation enforcement</a>
+  <a href="#eval">9. Evaluation</a>
+  <a href="#decisions">10. Design decisions</a>
+  <a href="#deploy">11. Deployment</a>
+  <a href="#config">12. Configuration</a>
+  <a href="#layout">13. Repo layout</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="badge">Citation-first enterprise RAG</span>
+  <h1>Enterprise Search — Architecture &amp; Understanding</h1>
+  <p class="lead">A question-answering system over a ~500,000-document synthetic company corpus
+  (EnterpriseRAG-Bench). It combines dense and keyword retrieval in a vector database, reranks
+  the results, and returns answers where <strong>every factual claim is tied to the source
+  document it came from</strong>. Built to run fully on a free, local, open-source stack, with a
+  paid cloud stack available by configuration.</p>
+</header>
+
+<!-- 1. OVERVIEW -->
+<h2 class="sec" id="overview">1. Overview</h2>
+<p>Generic RAG chatbots answer from a blob of retrieved text and rarely prove where an answer
+came from. This project is built the other way around: retrieval quality and <em>traceable
+citations</em> are first-class, measured requirements. The corpus simulates a company
+("Redwood Inference") across nine real enterprise sources — Slack, Gmail, Confluence, Jira,
+Linear, GitHub, Google Drive, HubSpot, and Fireflies meeting transcripts — with realistic noise,
+near-duplicates, and internal jargon.</p>
+
+<div class="kpi">
+  <div class="box"><div class="n">9</div><div class="l">source types</div></div>
+  <div class="box"><div class="n">~500k</div><div class="l">documents in full corpus</div></div>
+  <div class="box"><div class="n">500</div><div class="l">benchmark questions</div></div>
+  <div class="box"><div class="n">0</div><div class="l">API keys needed (local stack)</div></div>
+</div>
+
+<p>The system answers a question by (1) retrieving candidate passages with both semantic and
+keyword search, (2) reranking them with a cross-encoder, (3) refusing low-confidence queries, and
+(4) generating an answer whose claims must each cite a retrieved passage — validated after
+generation. It ships with an evaluation harness that scores retrieval recall/precision, latency
+percentiles, and (via the benchmark's own judge) answer factuality.</p>
+
+<!-- 2. USE CASES -->
+<h2 class="sec" id="usecases">2. Use cases</h2>
+<div class="grid g2">
+  <div class="card"><h4>Internal knowledge assistant</h4><p class="muted">"What's the default contractor-access
+    expiry?" / "What are the multipart upload size limits?" — answered from wikis, tickets, and threads,
+    with a link back to the exact document.</p></div>
+  <div class="card"><h4>Support &amp; on-call enablement</h4><p class="muted">Surface runbooks, past incident
+    root-causes, and escalation playbooks from Jira/Confluence/Slack with citations an engineer can verify.</p></div>
+  <div class="card"><h4>Sales / CS context</h4><p class="muted">Pull account history, SLA counteroffers, and
+    security-questionnaire answers from HubSpot, Gmail, and Fireflies transcripts.</p></div>
+  <div class="card"><h4>Compliance-grade answers</h4><p class="muted">Because every claim carries a document
+    citation and unsupported questions are refused, answers are auditable rather than free-form.</p></div>
+  <div class="card"><h4>Retrieval benchmarking</h4><p class="muted">A reproducible harness to measure recall,
+    precision, and latency as chunking, embedding, and reranking choices change.</p></div>
+  <div class="card"><h4>Build-vs-buy evaluation</h4><p class="muted">Swap between a free local stack and a paid
+    cloud stack (OpenAI/Cohere) to quantify the quality/cost trade-off on real questions.</p></div>
+</div>
+
+<!-- 3. ARCHITECTURE -->
+<h2 class="sec" id="architecture">3. Architecture</h2>
+<p>Two pipelines share one vector store: an <strong>offline ingestion</strong> pipeline that builds the
+index, and an <strong>online query</strong> pipeline that answers questions. The query pipeline is exposed
+through both a FastAPI service and a Typer CLI.</p>
+
+<figure>
+<svg class="flow" viewBox="0 0 980 470" role="img" aria-label="Architecture diagram">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#5aa9ff"/>
+    </marker>
+    <style>
+      .b{fill:#1d2740;stroke:#2a3650;rx:10}
+      .t{fill:#e7ecf5;font:13px -apple-system,Segoe UI,Roboto,sans-serif}
+      .s{fill:#9fb0cc;font:11px -apple-system,Segoe UI,Roboto,sans-serif}
+      .l{stroke:#5aa9ff;stroke-width:1.6;fill:none;marker-end:url(#a)}
+      .hd{fill:#7ee0b8;font:11px -apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.06em}
+    </style>
+  </defs>
+
+  <text x="24" y="28" class="hd">OFFLINE — INGESTION</text>
+  <rect class="b" x="20" y="40" width="150" height="56"/><text class="t" x="34" y="64">Source JSON</text><text class="s" x="34" y="82">9 sources (data/)</text>
+  <rect class="b" x="20" y="118" width="150" height="56"/><text class="t" x="34" y="142">Loader</text><text class="s" x="34" y="160">corpus.py (schema)</text>
+  <rect class="b" x="20" y="196" width="150" height="56"/><text class="t" x="34" y="220">Chunker</text><text class="s" x="34" y="238">source-aware</text>
+  <rect class="b" x="20" y="274" width="150" height="74"/><text class="t" x="34" y="298">Embeddings</text><text class="s" x="34" y="316">dense (bge-base)</text><text class="s" x="34" y="332">+ sparse (BM25)</text>
+  <line class="l" x1="95" y1="96" x2="95" y2="116"/>
+  <line class="l" x1="95" y1="174" x2="95" y2="194"/>
+  <line class="l" x1="95" y1="252" x2="95" y2="272"/>
+
+  <rect class="b" x="415" y="196" width="160" height="92" style="stroke:#7ee0b8"/>
+  <text class="t" x="432" y="222">Qdrant</text><text class="s" x="432" y="242">named vectors:</text>
+  <text class="s" x="432" y="258">dense + sparse</text><text class="s" x="432" y="274">+ payload (text, ids)</text>
+  <line class="l" x1="170" y1="310" x2="494" y2="290"/>
+
+  <text x="415" y="28" class="hd">ONLINE — QUERY</text>
+  <rect class="b" x="620" y="40" width="150" height="50"/><text class="t" x="634" y="63">Question</text><text class="s" x="634" y="80">API / CLI</text>
+  <rect class="b" x="620" y="110" width="150" height="56"/><text class="t" x="634" y="134">Embed query</text><text class="s" x="634" y="152">dense + sparse</text>
+  <rect class="b" x="620" y="186" width="150" height="56"/><text class="t" x="634" y="210">Hybrid search</text><text class="s" x="634" y="228">dense &amp; sparse</text>
+  <rect class="b" x="620" y="262" width="150" height="56"/><text class="t" x="634" y="286">RRF fusion</text><text class="s" x="634" y="304">+ diversity cap</text>
+  <rect class="b" x="620" y="338" width="150" height="56"/><text class="t" x="634" y="362">Rerank</text><text class="s" x="634" y="380">cross-encoder</text>
+  <line class="l" x1="695" y1="90" x2="695" y2="108"/>
+  <line class="l" x1="695" y1="166" x2="695" y2="184"/>
+  <line class="l" x1="695" y1="242" x2="695" y2="260"/>
+  <line class="l" x1="695" y1="318" x2="695" y2="336"/>
+  <line class="l" x1="620" y1="214" x2="577" y2="240"/>
+
+  <rect class="b" x="810" y="186" width="150" height="56"/><text class="t" x="824" y="210">Relevance gate</text><text class="s" x="824" y="228">refuse if weak</text>
+  <rect class="b" x="810" y="262" width="150" height="56"/><text class="t" x="824" y="286">Context select</text><text class="s" x="824" y="304">score-gap cut</text>
+  <rect class="b" x="810" y="338" width="150" height="56"/><text class="t" x="824" y="362">LLM generate</text><text class="s" x="824" y="380">numbered cites</text>
+  <line class="l" x1="770" y1="366" x2="885" y2="320"/>
+  <line class="l" x1="885" y1="262" x2="885" y2="244"/>
+  <line class="l" x1="885" y1="338" x2="885" y2="320"/>
+
+  <rect class="b" x="810" y="110" width="150" height="56" style="stroke:#7ee0b8"/>
+  <text class="t" x="824" y="134">Cited answer</text><text class="s" x="824" y="152">+ validation</text>
+  <line class="l" x1="885" y1="186" x2="885" y2="168"/>
+</svg>
+<figcaption>Ingestion (left) writes dense + sparse vectors into Qdrant. Query (right) reads them, fuses, reranks, gates, and generates a validated cited answer.</figcaption>
+</figure>
+
+<!-- 4. TECH STACK -->
+<h2 class="sec" id="stack">4. Tech stack &amp; what each part does</h2>
+<p>The default stack is <span class="tag-free">free / local / open-source</span>. A
+<span class="tag-paid">paid cloud</span> stack is wired in and commented out, switchable by config.</p>
+
+<table>
+<thead><tr><th>Layer</th><th>Technology</th><th>Role in this project</th><th>Why chosen</th></tr></thead>
+<tbody>
+  <tr><td>Language</td><td>Python 3.10+</td><td>Entire application</td><td>Best ecosystem for RAG, embeddings, and ML tooling.</td></tr>
+  <tr><td>Dense embeddings <span class="tag-free">free</span></td><td>fastembed + <code>BAAI/bge-base-en-v1.5</code> (768-dim)</td>
+      <td>Turns chunks and queries into semantic vectors for similarity search.</td>
+      <td>ONNX/CPU, no API key, strong retrieval model; fastembed applies BGE query/passage instructions automatically.</td></tr>
+  <tr><td>Keyword / sparse</td><td>Custom BM25 (CRC32 feature-hashed)</td>
+      <td>Exact-term matching for IDs, metric names, codenames that embeddings miss.</td>
+      <td>Fully local, deterministic, no second hosted model; stored as Qdrant sparse vectors.</td></tr>
+  <tr><td>Reranker <span class="tag-free">free</span></td><td>fastembed + <code>ms-marco-MiniLM-L-6-v2</code> cross-encoder</td>
+      <td>Re-scores the fused candidate set by true query-passage relevance.</td>
+      <td>Cross-encoders are far more accurate than vector similarity; the MiniLM variant is fast on CPU.</td></tr>
+  <tr><td>Vector database</td><td>Qdrant</td>
+      <td>Stores dense + sparse vectors per chunk with payload; serves hybrid search.</td>
+      <td>Native named dense &amp; sparse vectors in one collection; runs embedded on-disk <em>or</em> as a server / Qdrant Cloud.</td></tr>
+  <tr><td>Generation <span class="tag-free">free</span></td><td>Ollama + <code>llama3.1:8b</code> (OpenAI-compatible API)</td>
+      <td>Writes the grounded answer as structured, cited claims.</td>
+      <td>Local, free, OpenAI-compatible so the same client code targets hosted models later.</td></tr>
+  <tr><td>Tokenization</td><td>tiktoken</td><td>Token-accurate chunk sizing and budgets.</td><td>Matches how models count tokens, so chunks never overflow limits.</td></tr>
+  <tr><td>API</td><td>FastAPI + Uvicorn</td><td><code>/ask</code>, <code>/health</code>, <code>/ready</code> endpoints.</td><td>Async, typed, OpenAPI docs out of the box; stateless for Cloud Run.</td></tr>
+  <tr><td>CLI</td><td>Typer</td><td>Index, ask, benchmark, inspect commands.</td><td>Ergonomic typed CLI sharing the same core as the API.</td></tr>
+  <tr><td>Config / models</td><td>Pydantic + pydantic-settings</td><td>Typed settings from env, request/response schemas.</td><td>Validation at the boundary; secrets only from the environment.</td></tr>
+  <tr><td>Observability</td><td>OpenTelemetry → Arize (optional)</td><td>Traces/spans for retrieval and generation.</td><td>Production RAG monitoring; no-ops cleanly when unconfigured.</td></tr>
+  <tr><td>Packaging / deploy</td><td>Docker, docker-compose, Cloud Run</td><td>Local full stack and stateless cloud serving.</td><td>Reproducible; Qdrant + Ollama as compose services, API container for Cloud Run.</td></tr>
+  <tr><td>Quality gates</td><td>pytest, ruff, mypy</td><td>Offline tests, lint, static types.</td><td>36 offline tests pass with no paid services; typed throughout.</td></tr>
+  <tr><td>Dense embeddings <span class="tag-paid">paid</span></td><td>OpenAI <code>text-embedding-3-large</code> (3072-dim)</td><td>Higher-recall drop-in for the local embedder.</td><td>Commented out; enable with a key for the hardest semantic questions.</td></tr>
+  <tr><td>Reranker <span class="tag-paid">paid</span></td><td>Cohere Rerank 4.0 Pro</td><td>Hosted high-accuracy reranker.</td><td>Commented out; alternative to the local cross-encoder.</td></tr>
+  <tr><td>Generation <span class="tag-paid">paid</span></td><td>OpenAI <code>gpt-4.1-mini</code></td><td>Stronger, faster hosted generation.</td><td>Same client code; point base URL at OpenAI + key.</td></tr>
+</tbody>
+</table>
+
+<!-- 5. COMPONENTS -->
+<h2 class="sec" id="components">5. Components (code modules)</h2>
+<p>Everything lives in the <code>enterprise_search/</code> package. Each module has one job and depends
+only on those below it, so pieces (embedder, reranker, store, generator) are swappable behind small
+interfaces.</p>
+<table>
+<thead><tr><th>Module</th><th>Responsibility</th></tr></thead>
+<tbody>
+  <tr><td><code>config.py</code></td><td>Typed settings (models, Qdrant, retrieval knobs, keys) loaded from env/<code>.env</code>. Paths to corpus and questions.</td></tr>
+  <tr><td><code>models.py</code></td><td>Core dataclasses &amp; Pydantic schemas: <code>Document</code>, <code>Chunk</code>, <code>SearchHit</code>, <code>Claim</code>, <code>GroundedAnswer</code>, <code>Citation</code>, API request/response.</td></tr>
+  <tr><td><code>corpus.py</code></td><td>Reads source JSON using each doc's self-describing <code>title_field_name</code> / <code>content_field_names</code>; yields normalized <code>Document</code>s keyed by <code>dataset_doc_uuid</code>.</td></tr>
+  <tr><td><code>chunking.py</code></td><td>Source-aware, token-safe chunking on paragraph/message boundaries; deterministic chunk IDs for idempotent upserts.</td></tr>
+  <tr><td><code>sparse.py</code></td><td>Local BM25 encoder: fit document frequencies, encode docs/queries into sparse vectors; persisted stats.</td></tr>
+  <tr><td><code>embeddings.py</code></td><td>Dense embedders behind a cache (SQLite). <code>FastEmbedEmbedder</code> (local) and <code>OpenAIEmbedder</code> (paid). Separate document vs query encoding.</td></tr>
+  <tr><td><code>vector_store.py</code></td><td>Qdrant wrapper: create collection with named dense+sparse vectors, upsert, dense/sparse search with source filters; embedded or server mode.</td></tr>
+  <tr><td><code>rerank.py</code></td><td>Rerankers behind one interface: <code>FastEmbedReranker</code> (local cross-encoder), <code>CohereReranker</code> (paid), <code>IdentityReranker</code> (tests).</td></tr>
+  <tr><td><code>retrieval.py</code></td><td>Orchestrates a query: embed, dense+sparse search, <strong>reciprocal-rank fusion</strong>, per-document diversity cap, rerank; records per-stage timings.</td></tr>
+  <tr><td><code>generation.py</code></td><td>Grounded generation with numbered-source citations; parses &amp; <strong>validates</strong> claims; streams tokens; retries malformed output.</td></tr>
+  <tr><td><code>pipeline.py</code></td><td>End-to-end <code>ask()</code>: retrieve → relevance gate → context selection (score-gap) → generate → render answer + citations + latency.</td></tr>
+  <tr><td><code>indexing.py</code></td><td>Builds the index: iterate chunks, fit sparse, embed, upsert. <code>index-benchmark</code> indexes gold docs + distractors for cheap evaluation.</td></tr>
+  <tr><td><code>evaluation.py</code></td><td>Benchmark runner: context recall/precision vs gold, latency P50/P95/P99, fast <code>retrieval-only</code> mode.</td></tr>
+  <tr><td><code>dependencies.py</code></td><td>Composition root: builds the embedder/store/reranker/generator/pipeline from settings; checks readiness.</td></tr>
+  <tr><td><code>api.py</code></td><td>FastAPI app: <code>/ask</code>, <code>/health</code>, <code>/ready</code>; maps errors to HTTP codes; latency header.</td></tr>
+  <tr><td><code>cli.py</code></td><td>Typer commands: <code>inspect-corpus</code>, <code>fit-sparse</code>, <code>index</code>, <code>index-benchmark</code>, <code>ask</code>, <code>benchmark</code>, <code>serve</code>.</td></tr>
+  <tr><td><code>telemetry.py</code></td><td>Optional OpenTelemetry → Arize exporter; no-op when unconfigured.</td></tr>
+</tbody>
+</table>
+
+<!-- 6. INGESTION -->
+<h2 class="sec" id="ingest">6. Ingestion flow (offline)</h2>
+<p>Run once per corpus (or incrementally). Idempotent — deterministic chunk IDs mean re-running
+upserts the same points, and a SQLite embedding cache avoids recomputing vectors.</p>
+<ol class="clean">
+  <li><strong>Load</strong> — <code>corpus.py</code> walks the source tree and parses each JSON using its own
+    <code>title_field_name</code>/<code>content_field_names</code>, so one loader handles all nine sources. The
+    <code>dataset_doc_uuid</code> becomes the citation anchor.</li>
+  <li><strong>Chunk</strong> — <code>chunking.py</code> splits on blank-line boundaries (messages, headings,
+    fields) with per-source token budgets (Slack ~420 → Confluence/Drive ~760) and modest overlap, so a
+    chunk is a coherent, citable unit that fits the embedding model.</li>
+  <li><strong>Fit sparse</strong> — BM25 document frequencies are computed across the corpus and saved, so
+    keyword scoring reflects the indexed set.</li>
+  <li><strong>Embed</strong> — each chunk's <code>title + source + text</code> is embedded densely
+    (<code>bge-base</code>, cached) and encoded as a BM25 sparse vector.</li>
+  <li><strong>Upsert</strong> — <code>vector_store.py</code> writes one Qdrant point per chunk carrying both the
+    <code>dense</code> and <code>sparse</code> vectors plus payload (doc id, source, title, path, text).</li>
+</ol>
+<pre>Source JSON ─▶ Document ─▶ Chunk[] ─▶ { dense vector, sparse vector } ─▶ Qdrant point (+payload)</pre>
+
+<!-- 7. QUERY -->
+<h2 class="sec" id="query">7. Query flow (online)</h2>
+<p>A question travels through retrieval, a confidence gate, context trimming, and grounded generation.
+Each stage is timed and surfaced in the response.</p>
+<ol class="clean">
+  <li><strong>Embed query</strong> — the question is encoded both densely and as a BM25 sparse vector.</li>
+  <li><strong>Hybrid search</strong> — Qdrant runs a dense (cosine) search and a sparse search, each returning
+    candidates. Optional source-type filters apply here.</li>
+  <li><strong>Fuse</strong> — <em>Reciprocal Rank Fusion</em> merges the two ranked lists without trying to
+    compare incomparable cosine and BM25 scores; weights are configurable.</li>
+  <li><strong>Diversify</strong> — cap chunks per document so one long document can't crowd out others.</li>
+  <li><strong>Rerank</strong> — a cross-encoder scores each candidate against the actual question and reorders
+    them; this is the strongest relevance signal in the pipeline.</li>
+  <li><strong>Relevance gate</strong> — if the best rerank score is below a floor (nothing relevant retrieved),
+    the pipeline <strong>refuses</strong> and returns <em>insufficient evidence</em> — no LLM call. This blocks
+    out-of-domain questions from being answered from world knowledge.</li>
+  <li><strong>Context selection</strong> — keep the top chunks up to the first large score drop (and a hard cap),
+    so a weak local model sees only the genuinely relevant passages, not distractors.</li>
+  <li><strong>Generate</strong> — the LLM receives numbered context sources and must return JSON claims, each
+    citing source numbers. Tokens stream live to the terminal.</li>
+  <li><strong>Validate &amp; render</strong> — citations are mapped back to document IDs and checked; the answer is
+    rendered with inline <code>[doc#chunk]</code> tags plus a structured citation list and a latency breakdown.</li>
+</ol>
+
+<!-- 8. CITATIONS -->
+<h2 class="sec" id="citations">8. Citation enforcement</h2>
+<p>The model never writes free-form prose that we trust blindly. It returns structured claims, and the
+system enforces rules after generation:</p>
+<div class="grid g2">
+  <div class="card"><h4>Numbered sources, not UUIDs</h4><p class="muted">Context is labeled <code>[1]…[N]</code>;
+    the model cites those numbers. They're mapped back to real document IDs. Small local models copy a number
+    reliably but mangle long UUIDs.</p></div>
+  <div class="card"><h4>Allow-list validation</h4><p class="muted">Every cited source must be one that was
+    actually retrieved. A citation outside the retrieved set is rejected and the generation retried.</p></div>
+  <div class="card"><h4>Refuse, don't guess</h4><p class="muted">An "insufficient evidence" answer may carry no
+    claims; a supported answer must carry at least one cited claim. Contradictions are rejected.</p></div>
+  <div class="card"><h4>Known boundary</h4><p class="muted">The system guarantees a citation points to a
+    retrieved document; it does not guarantee the cited text <em>entails</em> the claim — that's what the
+    factuality eval measures.</p></div>
+</div>
+
+<!-- 9. EVALUATION -->
+<h2 class="sec" id="eval">9. Evaluation</h2>
+<p>Evaluation is split by cost. Retrieval metrics need only document IDs, so they run in seconds; answer
+(factuality) scoring needs the LLM and runs on a sample.</p>
+<div class="grid g3">
+  <div class="card"><div class="k">RETRIEVAL</div><h4>Context recall &amp; precision</h4><p class="muted">Do the
+    gold documents appear in what we retrieved, and how clean is the retrieved set? Fast <code>--retrieval-only</code> mode.</p></div>
+  <div class="card"><div class="k">LATENCY</div><h4>P50 / P95 / P99</h4><p class="muted">End-to-end per-stage
+    timing (embed, search, rerank, generate) aggregated into percentiles.</p></div>
+  <div class="card"><div class="k">GENERATION</div><h4>Factuality / completeness</h4><p class="muted">Scored by
+    the benchmark's official LLM judge over the produced <code>answers.jsonl</code>.</p></div>
+</div>
+<div class="note good"><strong>Measured (20 questions, gold + 500 distractors, local stack):</strong>
+  context recall <strong>1.00</strong>, context precision <strong>0.13</strong> (≈1 gold doc among ~12 returned),
+  latency <strong>P50 2.25&nbsp;s / P95 3.20&nbsp;s / P99 4.10&nbsp;s</strong> (cross-encoder rerank dominates on CPU).
+  See <code>docs/results/</code>.</div>
+<p class="muted">To keep evaluation cheap without embedding all ~500k docs, <code>index-benchmark</code> builds an
+index of exactly the gold documents the questions reference plus random distractors. Recall is honest;
+precision is optimistic versus full-corpus serving because the distractor pool is small — stated plainly rather than hidden.</p>
+
+<!-- 10. DECISIONS -->
+<h2 class="sec" id="decisions">10. Design decisions &amp; trade-offs</h2>
+<table>
+<thead><tr><th>Decision</th><th>Why</th></tr></thead>
+<tbody>
+  <tr><td>Hybrid dense + sparse (not dense-only)</td><td>Enterprise text is full of exact tokens — ticket IDs, metric names, codenames — that embeddings blur but BM25 nails. Fusion gets both.</td></tr>
+  <tr><td>Cross-encoder rerank after fusion</td><td>Bi-encoder similarity is coarse; a cross-encoder reading query+passage together is the single biggest precision lever.</td></tr>
+  <tr><td>Chunk, don't embed whole docs</td><td>Long transcripts/wikis overflow models and blur topics; chunk-level retrieval is sharper and gives tighter citations.</td></tr>
+  <tr><td>Numbered citations</td><td>Local models reliably emit a small integer but hallucinate long UUIDs; numbers are mapped back and validated.</td></tr>
+  <tr><td>Context trimmed at the score gap</td><td>Feeding a weak 8B model 8 similar chunks made it ramble; cutting at the relevance cliff fixed answers <em>and</em> cut generation time.</td></tr>
+  <tr><td>Relevance gate</td><td>Refusing when nothing clears a floor stops world-knowledge answers on out-of-domain questions and saves a wasted LLM call.</td></tr>
+  <tr><td>Local-first, paid-optional</td><td>Zero-key reproducibility for reviewers; a documented switch to OpenAI/Cohere when higher quality is worth the cost.</td></tr>
+  <tr><td>Embedded Qdrant option</td><td>Run the whole pipeline with no server/Docker for quick local testing; use the server/Cloud for scale and concurrency.</td></tr>
+</tbody>
+</table>
+<div class="note warn"><strong>Honest limits:</strong> on hard, roundabout <em>semantic</em> questions the small local
+models can still miss; borderline out-of-domain questions can slip past the conservative gate; and citation
+<em>provenance</em> is enforced while <em>entailment</em> is left to the factuality eval. The paid stack narrows these gaps.</div>
+
+<!-- 11. DEPLOY -->
+<h2 class="sec" id="deploy">11. Deployment</h2>
+<div class="grid g2">
+  <div class="card"><h4>Local (no Docker)</h4><p class="muted">Embedded on-disk Qdrant via <code>QDRANT_PATH</code>
+    + Ollama. One process at a time. Ideal for development and demos.</p></div>
+  <div class="card"><h4>Docker Compose</h4><p class="muted">Qdrant + Ollama + the API as services; pull the model
+    once. Full local stack with a server-mode vector DB.</p></div>
+  <div class="card"><h4>Cloud Run</h4><p class="muted">Stateless API container; Qdrant Cloud for the vector DB and
+    Secret Manager for keys. Scales horizontally; the index lives outside the container.</p></div>
+  <div class="card"><h4>Observability</h4><p class="muted">Set the Arize OTLP variables to export traces; the app
+    is fully functional without them.</p></div>
+</div>
+
+<!-- 12. CONFIG -->
+<h2 class="sec" id="config">12. Configuration knobs</h2>
+<table>
+<thead><tr><th>Setting</th><th>Default</th><th>Effect</th></tr></thead>
+<tbody>
+  <tr><td><code>EMBEDDING_MODEL</code> / dims</td><td>bge-base-en-v1.5 / 768</td><td>Dense model &amp; vector size.</td></tr>
+  <tr><td><code>RERANK_MODEL</code></td><td>ms-marco-MiniLM-L-6-v2</td><td>Cross-encoder reranker.</td></tr>
+  <tr><td><code>GENERATION_MODEL</code> / base URL</td><td>llama3.1:8b / Ollama</td><td>Answer LLM &amp; endpoint.</td></tr>
+  <tr><td><code>dense/sparse/fused_candidates</code></td><td>60 / 60 / 40</td><td>How many candidates each stage keeps.</td></tr>
+  <tr><td><code>rerank_top_n</code></td><td>12</td><td>Documents returned after rerank.</td></tr>
+  <tr><td><code>answer_context_chunks</code></td><td>5</td><td>Max chunks sent to the LLM.</td></tr>
+  <tr><td><code>context_score_gap</code></td><td>3.0</td><td>Cut context after this rerank-score drop.</td></tr>
+  <tr><td><code>relevance_floor</code></td><td>-8.0</td><td>Refuse when the best rerank score is below this.</td></tr>
+  <tr><td><code>max_chunks_per_document</code></td><td>3</td><td>Per-document diversity cap.</td></tr>
+  <tr><td><code>QDRANT_URL</code> / <code>QDRANT_PATH</code></td><td>localhost:6333 / unset</td><td>Server vs embedded on-disk mode.</td></tr>
+</tbody>
+</table>
+
+<!-- 13. LAYOUT -->
+<h2 class="sec" id="layout">13. Repository layout</h2>
+<pre>enterprise-search/
+├── enterprise_search/       # application package (see §5)
+│   ├── config.py  models.py  corpus.py  chunking.py  sparse.py
+│   ├── embeddings.py  vector_store.py  rerank.py  retrieval.py
+│   ├── generation.py  pipeline.py  indexing.py  evaluation.py
+│   ├── dependencies.py  api.py  cli.py  telemetry.py
+├── tests/                   # 36 offline unit tests (no paid services)
+├── docs/
+│   ├── architecture.html    # this document
+│   ├── decisions/           # design rationale (ADR)
+│   └── results/             # committed benchmark result + sample answers
+├── data/                    # local copy of the corpus + questions (gitignored corpus)
+├── scripts/demo.sh          # one-command turnkey demo
+├── Dockerfile  docker-compose.yml  pyproject.toml  README.md  .env.example</pre>
+
+<div class="foot">
+  Enterprise Search — citation-first RAG over EnterpriseRAG-Bench. Default stack: fastembed (bge-base),
+  local BM25, ms-marco cross-encoder, Qdrant, Ollama (llama3.1:8b), FastAPI. Generated as living project
+  documentation; see <code>README.md</code> and <code>docs/decisions/</code> for runnable instructions and rationale.
+</div>
+</main>
+</div>
+</body>
+</html>

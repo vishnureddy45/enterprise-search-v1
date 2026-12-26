@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Enterprise Search — Executive &amp; Technical Overview</title>
+<style>
+  :root{
+    --navy:#0A2540; --navy2:#103C6B; --blue:#2E6CB5; --blue-soft:#E8F0FA;
+    --gold:#B8862B; --gold-soft:#FBF3E0; --teal:#1E8A6E; --teal-soft:#E4F4EE;
+    --ink:#17212E; --muted:#5B6B82; --line:#DCE4EE; --panel:#F6F8FB; --white:#fff;
+    --rust:#B4541F; --rust-soft:#FBEDE4;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--white);color:var(--ink);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+  .bar{background:var(--navy);color:#fff;padding:10px 0}
+  .bar .in{max-width:1120px;margin:0 auto;padding:0 28px;display:flex;align-items:center;gap:14px;font-size:13px;letter-spacing:.03em}
+  .bar .dot{width:9px;height:9px;border-radius:50%;background:var(--gold)}
+  .bar .right{margin-left:auto;color:#aec3e4}
+  .container{max-width:1120px;margin:0 auto;padding:0 28px}
+  header.hero{padding:54px 0 30px;border-bottom:3px solid var(--gold)}
+  .eyebrow{display:inline-block;color:var(--gold);font-weight:700;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase}
+  h1{font-size:40px;line-height:1.1;letter-spacing:-.02em;margin:10px 0 12px;color:var(--navy)}
+  .sub{font-size:18px;color:var(--muted);max-width:74ch}
+  h2{font-size:26px;color:var(--navy);margin:52px 0 6px;letter-spacing:-.01em}
+  h2 .num{color:var(--gold);font-weight:700;margin-right:10px}
+  .rule{height:2px;background:linear-gradient(90deg,var(--gold),transparent);margin:10px 0 20px;max-width:120px}
+  h3{font-size:17px;color:var(--navy2);margin:24px 0 8px}
+  p{max-width:80ch}.muted{color:var(--muted)}
+  code{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font:13px "SF Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--navy2)}
+  /* KPI strip */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:26px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:10px;padding:16px 18px}
+  .kpi .n{font-size:30px;font-weight:800;color:var(--navy)}
+  .kpi .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+  /* cards */
+  .cards{display:grid;gap:16px}
+  .c3{grid-template-columns:repeat(3,1fr)} .c2{grid-template-columns:1fr 1fr}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 1px 2px rgba(10,37,64,.04)}
+  .card h4{margin:0 0 6px;color:var(--navy);font-size:15.5px}
+  .card .ic{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;background:var(--blue-soft)}
+  .card p{margin:0;font-size:13.5px;color:var(--muted)}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}
+  th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--navy);color:#fff;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+  th:first-child{border-top-left-radius:8px}th:last-child{border-top-right-radius:8px}
+  tbody tr:nth-child(even){background:var(--panel)}
+  .tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:700;letter-spacing:.03em}
+  .free{background:var(--teal-soft);color:var(--teal)} .paid{background:var(--gold-soft);color:var(--gold)}
+  .note{border-left:4px solid var(--blue);background:var(--blue-soft);padding:13px 16px;border-radius:0 8px 8px 0;margin:18px 0;font-size:14px}
+  .note.good{border-left-color:var(--teal);background:var(--teal-soft)}
+  .note.warn{border-left-color:var(--rust);background:var(--rust-soft)}
+  figure{margin:22px 0}figcaption{text-align:center;color:var(--muted);font-size:13px;margin-top:8px}
+  .svgwrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px}
+  pre{background:var(--navy);color:#dbe7f7;border-radius:10px;padding:16px 18px;overflow:auto;font:12.5px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+  ul.clean{padding-left:20px}ul.clean li{margin:6px 0}
+  .foot{margin:64px 0 60px;padding-top:18px;border-top:2px solid var(--gold);color:var(--muted);font-size:13px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+  @media(max-width:860px){.kpis{grid-template-columns:1fr 1fr}.c3,.c2{grid-template-columns:1fr}h1{font-size:30px}}
+  @media print{.bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-size:12px}}
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="in"><span class="dot"></span><strong>ENTERPRISE SEARCH</strong>
+  <span style="color:#aec3e4">Citation-first Retrieval-Augmented Generation</span>
+  <span class="right">Executive &amp; Technical Overview</span></div></div>
+
+<div class="container">
+
+<header class="hero">
+  <span class="eyebrow">Internal Knowledge Platform</span>
+  <h1>Answers your company can trust — every claim traced to its source.</h1>
+  <p class="sub">A question-answering system over ~500,000 internal documents (Slack, Email, Confluence,
+  Jira, Linear, GitHub, Drive, HubSpot, meeting transcripts). It blends semantic and keyword search,
+  reranks the results, refuses to guess, and returns answers where <strong>every statement carries a
+  citation</strong> back to the document it came from. Runs fully local and free; scales to the cloud on demand.</p>
+</header>
+
+<!-- KPI STRIP -->
+<div class="kpis">
+  <div class="kpi"><div class="n">9</div><div class="l">enterprise source types indexed</div></div>
+  <div class="kpi"><div class="n">1.00</div><div class="l">retrieval recall (benchmark)</div></div>
+  <div class="kpi"><div class="n">P95 3.2s</div><div class="l">end-to-end latency</div></div>
+  <div class="kpi"><div class="n">$0</div><div class="l">API cost — fully local stack</div></div>
+</div>
+
+<!-- 1. FOUR PILLARS INFOGRAPHIC -->
+<h2><span class="num">01</span>What makes it different</h2>
+<div class="rule"></div>
+<p class="muted">Four promises, easy to remember — <strong>T.R.U.E.</strong></p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 1000 170" role="img" aria-label="Four pillars: Traceable, Relevant, Unguessing, Economical">
+  <style>
+    .pt{font:700 15px -apple-system,Segoe UI,Roboto,sans-serif;fill:#0A2540}
+    .pd{font:12px -apple-system,Segoe UI,Roboto,sans-serif;fill:#5B6B82}
+    .pl{font:800 28px -apple-system,Segoe UI,Roboto,sans-serif;fill:#B8862B}
+  </style>
+  <g>
+    <rect x="12" y="20" width="235" height="130" rx="12" fill="#F6F8FB" stroke="#DCE4EE"/>
+    <text x="30" y="58" class="pl">T</text><text x="70" y="52" class="pt">Traceable</text>
+    <text x="70" y="74" class="pd">Every claim cites the</text><text x="70" y="90" class="pd">exact source document.</text>
+    <rect x="257" y="20" width="235" height="130" rx="12" fill="#F6F8FB" stroke="#DCE4EE"/>
+    <text x="275" y="58" class="pl">R</text><text x="315" y="52" class="pt">Relevant</text>
+    <text x="315" y="74" class="pd">Hybrid search + rerank</text><text x="315" y="90" class="pd">surface the right passage.</text>
+    <rect x="502" y="20" width="235" height="130" rx="12" fill="#F6F8FB" stroke="#DCE4EE"/>
+    <text x="520" y="58" class="pl">U</text><text x="560" y="52" class="pt">Unguessing</text>
+    <text x="560" y="74" class="pd">Refuses when evidence</text><text x="560" y="90" class="pd">is missing — no bluffing.</text>
+    <rect x="747" y="20" width="241" height="130" rx="12" fill="#F6F8FB" stroke="#DCE4EE"/>
+    <text x="765" y="58" class="pl">E</text><text x="805" y="52" class="pt">Economical</text>
+    <text x="805" y="74" class="pd">Free local models;</text><text x="805" y="90" class="pd">paid cloud optional.</text>
+  </g>
+</svg>
+</div></figure>
+
+<!-- 2. QUERY JOURNEY INFOGRAPHIC -->
+<h2><span class="num">02</span>How a question becomes a cited answer</h2>
+<div class="rule"></div>
+<p class="muted">Six steps, left to right. Remember them as <strong>Ask → Find → Rank → Gate → Ground → Cite</strong>.</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 1000 220" role="img" aria-label="Six-step query journey">
+  <defs><marker id="ar" markerWidth="12" markerHeight="12" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#B8862B"/></marker></defs>
+  <style>
+    .st{font:700 14px -apple-system,Segoe UI,Roboto,sans-serif;fill:#0A2540}
+    .sd{font:11.5px -apple-system,Segoe UI,Roboto,sans-serif;fill:#5B6B82}
+    .cn{font:800 16px -apple-system,Segoe UI,Roboto,sans-serif;fill:#fff}
+    .line{stroke:#B8862B;stroke-width:2.4;fill:none;marker-end:url(#ar)}
+  </style>
+  <!-- connector -->
+  <line class="line" x1="92" y1="70" x2="175" y2="70"/>
+  <line class="line" x1="300" y1="70" x2="383" y2="70"/>
+  <line class="line" x1="508" y1="70" x2="591" y2="70"/>
+  <line class="line" x1="716" y1="70" x2="799" y2="70"/>
+  <!-- down to ground -->
+  <line class="line" x1="895" y1="108" x2="895" y2="140"/>
+  <line class="line" x1="820" y1="178" x2="620" y2="178"/>
+  <line class="line" x1="612" y1="178" x2="430" y2="178"/>
+  <g>
+    <circle cx="55" cy="70" r="34" fill="#0A2540"/><text class="cn" x="48" y="76">1</text>
+    <text class="st" x="20" y="130">Ask</text><text class="sd" x="8" y="148">question in</text>
+    <circle cx="237" cy="70" r="34" fill="#103C6B"/><text class="cn" x="230" y="76">2</text>
+    <text class="st" x="196" y="130">Find</text><text class="sd" x="176" y="148">dense + keyword</text>
+    <circle cx="445" cy="70" r="34" fill="#2E6CB5"/><text class="cn" x="438" y="76">3</text>
+    <text class="st" x="408" y="130">Rank</text><text class="sd" x="388" y="148">cross-encoder</text>
+    <circle cx="653" cy="70" r="34" fill="#2E6CB5"/><text class="cn" x="646" y="76">4</text>
+    <text class="st" x="612" y="130">Gate</text><text class="sd" x="590" y="148">refuse if weak</text>
+    <circle cx="861" cy="70" r="34" fill="#1E8A6E"/><text class="cn" x="854" y="76">5</text>
+    <text class="st" x="812" y="130">Ground</text><text class="sd" x="800" y="148">LLM w/ context</text>
+    <circle cx="861" cy="178" r="34" fill="#B8862B"/><text class="cn" x="854" y="184">6</text>
+    <text class="st" x="812" y="210" text-anchor="start">Cite</text>
+    <text class="sd" x="300" y="172" text-anchor="start">validated citations returned with the answer</text>
+  </g>
+</svg>
+</div></figure>
+
+<!-- 3. HYBRID RETRIEVAL -->
+<h2><span class="num">03</span>Why hybrid search wins</h2>
+<div class="rule"></div>
+<div class="cards c2" style="align-items:center">
+  <figure style="margin:0"><div class="svgwrap">
+  <svg viewBox="0 0 440 220" role="img" aria-label="Dense plus sparse fused">
+    <style>.lbl{font:700 14px -apple-system,Segoe UI,Roboto,sans-serif}.lsd{font:11px -apple-system,Segoe UI,Roboto,sans-serif;fill:#5B6B82}</style>
+    <rect x="20" y="30" width="190" height="70" rx="12" fill="#E8F0FA" stroke="#2E6CB5"/>
+    <text class="lbl" x="40" y="60" fill="#103C6B">Semantic (dense)</text>
+    <text class="lsd" x="40" y="80">meaning &amp; paraphrase</text>
+    <rect x="20" y="120" width="190" height="70" rx="12" fill="#FBF3E0" stroke="#B8862B"/>
+    <text class="lbl" x="40" y="150" fill="#8a6418">Keyword (BM25)</text>
+    <text class="lsd" x="40" y="170">exact IDs, codenames</text>
+    <path d="M210,65 C 280,65 280,110 330,110" fill="none" stroke="#2E6CB5" stroke-width="2.4"/>
+    <path d="M210,155 C 280,155 280,110 330,110" fill="none" stroke="#B8862B" stroke-width="2.4"/>
+    <rect x="330" y="80" width="95" height="60" rx="12" fill="#0A2540"/>
+    <text class="lbl" x="347" y="107" fill="#fff" font-size="13">Fused</text>
+    <text x="347" y="125" fill="#aec3e4" font-size="10">rank blend</text>
+  </svg></div></figure>
+  <div>
+    <p>Enterprise text is full of exact tokens — ticket IDs like <code>SUP-41652</code>, metric names,
+    project codenames — that pure semantic search blurs. Keyword search nails those but misses paraphrases.</p>
+    <p class="muted">The system runs both, then blends their rankings with <strong>Reciprocal Rank Fusion</strong>
+    (no need to compare incomparable scores), and a cross-encoder reranks the blend. You get recall from
+    semantics and precision from keywords.</p>
+  </div>
+</div>
+
+<!-- 4. TECH STACK LAYERS -->
+<h2><span class="num">04</span>The technology stack, layer by layer</h2>
+<div class="rule"></div>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 1000 300" role="img" aria-label="Stack layers">
+  <style>
+    .ly{font:700 14px -apple-system,Segoe UI,Roboto,sans-serif;fill:#fff}
+    .lt{font:12px -apple-system,Segoe UI,Roboto,sans-serif;fill:#dbe7f7}
+    .rt{font:12px -apple-system,Segoe UI,Roboto,sans-serif;fill:#5B6B82}
+  </style>
+  <g>
+    <rect x="20" y="16" width="620" height="40" rx="8" fill="#0A2540"/><text class="ly" x="38" y="41">SERVE · FastAPI + Typer CLI</text>
+    <text class="rt" x="660" y="41">/ask · /health · /ready · serve</text>
+    <rect x="20" y="64" width="620" height="40" rx="8" fill="#103C6B"/><text class="ly" x="38" y="89">GENERATE · Ollama llama3.1:8b</text>
+    <text class="rt" x="660" y="89">structured, cited claims (OpenAI-compatible)</text>
+    <rect x="20" y="112" width="620" height="40" rx="8" fill="#14487A"/><text class="ly" x="38" y="137">RERANK · ms-marco cross-encoder</text>
+    <text class="rt" x="660" y="137">true query–passage relevance</text>
+    <rect x="20" y="160" width="620" height="40" rx="8" fill="#2E6CB5"/><text class="ly" x="38" y="185">RETRIEVE · dense + BM25 → RRF fusion</text>
+    <text class="rt" x="660" y="185">recall + precision</text>
+    <rect x="20" y="208" width="620" height="40" rx="8" fill="#3C7FC4"/><text class="ly" x="38" y="233">INDEX · Qdrant (dense + sparse vectors)</text>
+    <text class="rt" x="660" y="233">embedded on-disk or server / cloud</text>
+    <rect x="20" y="256" width="620" height="40" rx="8" fill="#6AA0D6"/><text class="ly" x="38" y="281">DATA · 9 sources · fastembed bge-base · tiktoken</text>
+    <text class="rt" x="660" y="281">source-aware chunking</text>
+  </g>
+</svg></div></figure>
+
+<table>
+<thead><tr><th>Technology</th><th>What it does here</th><th>Why it was chosen</th><th></th></tr></thead>
+<tbody>
+  <tr><td>fastembed · <code>bge-base-en-v1.5</code></td><td>Embeds chunks &amp; queries into 768-dim semantic vectors.</td><td>Runs on CPU, no key; strong small embedder.</td><td><span class="tag free">free</span></td></tr>
+  <tr><td>Custom BM25 (feature-hashed)</td><td>Keyword/sparse matching for exact tokens.</td><td>Local, deterministic; stored in Qdrant.</td><td><span class="tag free">free</span></td></tr>
+  <tr><td>ms-marco-MiniLM cross-encoder</td><td>Reranks candidates by real relevance.</td><td>Biggest precision lever; fast on CPU.</td><td><span class="tag free">free</span></td></tr>
+  <tr><td>Qdrant</td><td>Vector DB holding dense + sparse per chunk.</td><td>Native hybrid vectors; embedded or cloud.</td><td><span class="tag free">free</span></td></tr>
+  <tr><td>Ollama · <code>llama3.1:8b</code></td><td>Writes the grounded, cited answer.</td><td>Local &amp; free; OpenAI-compatible API.</td><td><span class="tag free">free</span></td></tr>
+  <tr><td>FastAPI · Typer · Pydantic</td><td>Serving, CLI, typed config/schemas.</td><td>Async, typed, OpenAPI; stateless for cloud.</td><td><span class="tag free">free</span></td></tr>
+  <tr><td>Docker · Cloud Run · Arize</td><td>Packaging, scaling, tracing.</td><td>Reproducible deploy; optional observability.</td><td><span class="tag free">free</span></td></tr>
+  <tr><td>OpenAI / Cohere</td><td>Higher-quality embeddings, rerank, generation.</td><td>Drop-in, wired &amp; commented out.</td><td><span class="tag paid">paid</span></td></tr>
+</tbody>
+</table>
+
+<!-- 5. USE CASES -->
+<h2><span class="num">05</span>Where it's used</h2>
+<div class="rule"></div>
+<div class="cards c3">
+  <div class="card"><div class="ic">🔎</div><h4>Knowledge assistant</h4><p>Policy, product and process questions answered from wikis, tickets and threads — with a link to the exact source.</p></div>
+  <div class="card"><div class="ic">🛟</div><h4>Support &amp; on-call</h4><p>Runbooks, past root-causes and escalation playbooks, each answer verifiable by an engineer.</p></div>
+  <div class="card"><div class="ic">📈</div><h4>Sales &amp; CS</h4><p>Account history, SLA terms and security-questionnaire answers from CRM, email and transcripts.</p></div>
+  <div class="card"><div class="ic">✅</div><h4>Compliance-grade Q&amp;A</h4><p>Citations plus refusal-on-no-evidence make answers auditable, not free-form.</p></div>
+  <div class="card"><div class="ic">📊</div><h4>Retrieval benchmarking</h4><p>Reproducible recall, precision and latency as design choices change.</p></div>
+  <div class="card"><div class="ic">⚖️</div><h4>Build-vs-buy</h4><p>Flip between free local and paid cloud stacks to price the quality trade-off.</p></div>
+</div>
+
+<!-- 6. CITATION ENFORCEMENT -->
+<h2><span class="num">06</span>How citations are enforced</h2>
+<div class="rule"></div>
+<div class="cards c2">
+  <div class="card"><h4>① Numbered sources</h4><p>Context is labeled <code>[1]…[N]</code>; the model cites numbers, mapped back to documents. Small models copy a number reliably, not a long UUID.</p></div>
+  <div class="card"><h4>② Allow-list check</h4><p>Every cited source must be one actually retrieved; anything else is rejected and regenerated.</p></div>
+  <div class="card"><h4>③ Refuse, don't bluff</h4><p>No evidence → no claims, explicit "insufficient evidence". A supported answer must carry a cited claim.</p></div>
+  <div class="card"><h4>④ Honest boundary</h4><p>Provenance is guaranteed (citation is a real retrieved doc); entailment is measured separately by the factuality eval.</p></div>
+</div>
+
+<!-- 7. RESULTS -->
+<h2><span class="num">07</span>Measured results</h2>
+<div class="rule"></div>
+<div class="kpis">
+  <div class="kpi" style="border-top-color:var(--teal)"><div class="n" style="color:var(--teal)">1.00</div><div class="l">Context recall</div></div>
+  <div class="kpi" style="border-top-color:var(--blue)"><div class="n" style="color:var(--blue)">0.13</div><div class="l">Context precision*</div></div>
+  <div class="kpi" style="border-top-color:var(--navy)"><div class="n">2.25s</div><div class="l">Latency P50</div></div>
+  <div class="kpi" style="border-top-color:var(--gold)"><div class="n" style="color:var(--gold)">3.20s</div><div class="l">Latency P95</div></div>
+</div>
+<p class="muted">*20 questions, gold documents + 500 distractors, local stack. Recall is honest; precision is low
+by design because the system returns ~12 candidates for mostly single-answer questions, and optimistic versus
+full-corpus serving (small distractor pool). Full details in <code>docs/results/</code>.</p>
+<div class="note good"><strong>Representative win:</strong> "How long is contractor access valid by default?" →
+<em>"30 days"</em>, cited to the entitlements playbook — correct and traceable.</div>
+
+<!-- 8. DECISIONS -->
+<h2><span class="num">08</span>Key design decisions</h2>
+<div class="rule"></div>
+<table>
+<thead><tr><th>Decision</th><th>Rationale</th></tr></thead>
+<tbody>
+  <tr><td>Hybrid dense + sparse</td><td>Recall from meaning, precision from exact tokens (IDs, codenames).</td></tr>
+  <tr><td>Cross-encoder rerank</td><td>Reading query + passage together is the strongest relevance signal.</td></tr>
+  <tr><td>Chunk, don't embed whole docs</td><td>Sharper retrieval and tighter, more useful citations.</td></tr>
+  <tr><td>Trim context at the score gap</td><td>Fewer, cleaner chunks stop a small model rambling — better answers, faster.</td></tr>
+  <tr><td>Relevance gate</td><td>Refuse out-of-domain questions instead of answering from world knowledge.</td></tr>
+  <tr><td>Local-first, paid-optional</td><td>Zero-key reproducibility; documented upgrade path to cloud quality.</td></tr>
+</tbody>
+</table>
+<div class="note warn"><strong>Known limits (stated plainly):</strong> hard semantic questions can still miss on the
+small local models; borderline out-of-domain questions may slip past the conservative gate; citation
+<em>entailment</em> is verified by the factuality eval rather than inline. The paid stack narrows all three.</div>
+
+<!-- 9. DEPLOY -->
+<h2><span class="num">09</span>Deployment options</h2>
+<div class="rule"></div>
+<div class="cards c3">
+  <div class="card"><div class="ic">💻</div><h4>Local, no Docker</h4><p>Embedded on-disk Qdrant + Ollama. One command, no server. Great for demos.</p></div>
+  <div class="card"><div class="ic">🐳</div><h4>Docker Compose</h4><p>Qdrant + Ollama + API as services for a full local stack.</p></div>
+  <div class="card"><div class="ic">☁️</div><h4>Cloud Run</h4><p>Stateless API container, Qdrant Cloud, secrets in Secret Manager. Scales horizontally.</p></div>
+</div>
+<pre># one-command local demo
+cd enterprise-search &amp;&amp; ./scripts/demo.sh
+
+# ask a question
+export QDRANT_PATH="$PWD/.cache/qdrant_bench"
+enterprise-search ask "How long is contractor access valid by default?"</pre>
+
+<div class="foot">
+  <strong>Enterprise Search</strong> — citation-first RAG over EnterpriseRAG-Bench.
+  Default stack: fastembed (bge-base) · local BM25 · ms-marco cross-encoder · Qdrant · Ollama (llama3.1:8b) · FastAPI.
+  Companion documents: <a href="architecture.html">architecture.html</a> (deep dive) ·
+  <code>docs/decisions/</code> (rationale) · <code>docs/results/</code> (benchmark).
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,2 @@
+[console_scripts]
+enterprise-search = enterprise_search.cli:app

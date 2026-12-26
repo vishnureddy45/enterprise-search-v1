@@ -1,0 +1,219 @@
+Metadata-Version: 2.4
+Name: enterprise-search
+Version: 0.1.0
+Summary: Citation-first hybrid enterprise question answering
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi<1,>=0.115
+Requires-Dist: fastembed<1,>=0.5
+Requires-Dist: openai<2,>=1.60
+Requires-Dist: opentelemetry-api<2,>=1.29
+Requires-Dist: opentelemetry-exporter-otlp-proto-http<2,>=1.29
+Requires-Dist: opentelemetry-sdk<2,>=1.29
+Requires-Dist: pydantic<3,>=2.10
+Requires-Dist: pydantic-settings<3,>=2.7
+Requires-Dist: qdrant-client<2,>=1.13
+Requires-Dist: tiktoken<1,>=0.8
+Requires-Dist: typer<1,>=0.15
+Requires-Dist: uvicorn[standard]<1,>=0.34
+Provides-Extra: dev
+Requires-Dist: httpx<1,>=0.28; extra == "dev"
+Requires-Dist: mypy<2,>=1.14; extra == "dev"
+Requires-Dist: pytest<9,>=8.3; extra == "dev"
+Requires-Dist: ruff<1,>=0.9; extra == "dev"
+Provides-Extra: paid
+Requires-Dist: cohere<6,>=5.13; extra == "paid"
+
+# Enterprise Search
+
+A citation-first question answering system over the 500,000-document EnterpriseRAG-Bench corpus. It combines dense and keyword retrieval in Qdrant, reranks results, and rejects generated claims that do not cite retrieved evidence.
+
+The benchmark corpus and question set are copied into `data/` so this repository is self-contained. The original benchmark (generation and official answer evaluation) stays in the sibling `EnterpriseRAG-Bench-main/` folder, used only as reference input.
+
+## What this demonstrates
+
+- source-aware, token-safe chunking for Slack, email, wikis, tickets, CRM records, pull requests, and transcripts;
+- OpenAI `text-embedding-3-large` embeddings with a persistent cache;
+- BM25 sparse vectors and dense vectors in one Qdrant collection;
+- reciprocal-rank hybrid fusion and Cohere Rerank 4.0 Pro;
+- strict claim-level citations validated after generation;
+- retrieval recall/precision, official generation evaluation, and P50/P95/P99 latency;
+- FastAPI, Docker, Cloud Run-compatible stateless serving, and optional Arize OTLP traces.
+
+The design rationale and experiment plan are in [`docs/decisions/001-retrieval-and-citations.md`](docs/decisions/001-retrieval-and-citations.md).
+
+## Architecture
+
+```text
+Raw source JSON (data/generated_data/sources)
+  -> schema-aware loader
+  -> source-aware chunks
+  -> OpenAI dense vectors + local BM25 sparse vectors
+  -> Qdrant named vectors
+
+Question
+  -> dense search + sparse search
+  -> weighted reciprocal-rank fusion
+  -> per-document diversity cap
+  -> Cohere rerank
+  -> OpenAI structured claims
+  -> citation allow-list validation
+  -> cited answer + source metadata
+```
+
+## Data layout
+
+```text
+data/
+  questions.jsonl          500 benchmark questions (ground truth)
+  extra_questions.jsonl    100 optional metadata questions
+  generated_data/sources/  the corpus, organized by source type
+```
+
+Override locations with `CORPUS_DIR` and `QUESTIONS_FILE` if you prefer to read from the reference folder instead of the local copy.
+
+## Run without API keys
+
+Python 3.10 or newer is required.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e '.[dev]'
+
+# Validate loading and chunking on 1,000 documents without paid APIs.
+enterprise-search inspect-corpus --limit 1000
+
+# Build BM25 statistics locally; no paid API is used.
+enterprise-search fit-sparse --limit 1000
+
+pytest
+```
+
+Do not use `--limit` for the production sparse fit unless the dense index uses the identical subset. BM25 document frequencies must match the indexed corpus.
+
+## Configure integrations
+
+```bash
+cp .env.example .env
+# Add OPENAI_API_KEY and COHERE_API_KEY later.
+docker compose up -d qdrant
+```
+
+For Qdrant Cloud, set `QDRANT_URL` and `QDRANT_API_KEY` instead of running the local container.
+
+## Build the index
+
+Start with a cheap, representative smoke test:
+
+```bash
+enterprise-search fit-sparse --limit 1000
+enterprise-search index --limit 1000 --recreate
+```
+
+Then rebuild statistics and index the complete corpus:
+
+```bash
+rm .cache/enterprise_search/sparse_stats.json
+enterprise-search fit-sparse
+enterprise-search index --recreate
+```
+
+Indexing is idempotent because chunk point IDs are deterministic. The SQLite embedding cache avoids repeat OpenAI calls after interruption. `--recreate` deletes only the configured Qdrant collection; omit it when resuming an interrupted full run.
+
+You can restrict a development index by repeating `--source`:
+
+```bash
+enterprise-search fit-sparse --source confluence --source jira
+enterprise-search index --source confluence --source jira --recreate
+```
+
+## Ask questions
+
+CLI:
+
+```bash
+enterprise-search ask "What are the multipart upload size limits?"
+```
+
+API:
+
+```bash
+enterprise-search serve --reload
+curl -s http://localhost:8080/v1/ask \
+  -H 'content-type: application/json' \
+  -d '{"question":"What are the multipart upload size limits?"}' | jq
+```
+
+Endpoints:
+
+- `GET /health`: process health; does not require credentials.
+- `GET /ready`: verifies credentials, sparse statistics, and Qdrant collection.
+- `POST /v1/ask`: returns the answer, structured citations, retrieved document IDs, and latency breakdown.
+
+## Evaluate
+
+Run a small end-to-end check before spending on all 500 questions:
+
+```bash
+enterprise-search benchmark --limit 10
+```
+
+The command writes:
+
+- `artifacts/answers.jsonl`, compatible with the benchmark evaluator;
+- `artifacts/evaluation.json`, with context recall, context precision, per-category results, and P50/P95/P99 latency.
+
+Run all 500 questions, then use the benchmark's official LLM evaluator (from the reference repo) for answer correctness and completeness:
+
+```bash
+enterprise-search benchmark
+cd ../EnterpriseRAG-Bench-main
+python -m src.scripts.answer_evaluation.metrics_based_eval \
+  --answers-file ../enterprise-search/artifacts/answers.jsonl
+```
+
+Questions with no expected documents (`high_level` and `info_not_found`) are excluded from retrieval recall/precision but remain in answer evaluation and latency measurements.
+
+## Docker and Cloud Run
+
+Local API and Qdrant:
+
+```bash
+docker compose up --build
+```
+
+Cloud Run should host only the stateless API. Use Qdrant Cloud or another persistent Qdrant deployment; do not run Qdrant inside the Cloud Run container. Store API keys in Secret Manager and map them to environment variables.
+
+```bash
+gcloud run deploy enterprise-search \
+  --source . \
+  --region us-central1 \
+  --set-env-vars QDRANT_URL=https://YOUR-CLUSTER,QDRANT_COLLECTION=enterprise_search_v1 \
+  --set-secrets OPENAI_API_KEY=openai-api-key:latest,COHERE_API_KEY=cohere-api-key:latest,QDRANT_API_KEY=qdrant-api-key:latest
+```
+
+The image excludes `data/`; serving reads retrieved text from Qdrant payloads.
+
+## Arize
+
+Set `ARIZE_OTLP_ENDPOINT`, `ARIZE_API_KEY`, and `ARIZE_SPACE_ID` to enable OpenTelemetry export. The application remains functional when these variables are absent.
+
+## Repository layout
+
+```text
+enterprise_search/    production search application
+  api.py              FastAPI endpoints
+  chunking.py         source-aware chunk policies
+  indexing.py         sparse fit and hybrid indexing
+  retrieval.py        RRF fusion, diversity, reranking
+  generation.py       structured generation and citation enforcement
+  evaluation.py       retrieval and latency metrics
+tests/                offline unit tests
+docs/decisions/       design rationale and experiment plan
+data/                 local copy of the benchmark corpus and questions
+```
+
+## Dataset attribution
+
+This project uses [EnterpriseRAG-Bench](https://github.com/onyx-dot-app/EnterpriseRAG-Bench), a synthetic "Redwood Inference" dataset. Its license is preserved in `DATASET_LICENSE`. The original generation and evaluation code lives in the sibling `EnterpriseRAG-Bench-main/` reference folder.

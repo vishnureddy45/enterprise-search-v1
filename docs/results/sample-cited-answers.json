@@ -1,0 +1,143 @@
+[
+  {
+    "question_id": "qst_0001",
+    "answer": "The default size limits for file uploads and total request size for the new multipart upload support on the OpenAI-compatible API endpoints are 10MiB per file and 50MiB per request. [dsid_ae068ee4aa9640159427cd941bef0238#chunk-0 ; dsid_ae068ee4aa9640159427cd941bef0238#chunk-1]\n\nThe default size limits for file uploads and total request size for the new multipart upload support on the OpenAI-compatible API endpoints are 10MiB per file and 50MiB per request. [dsid_11c006ffa5e64698b07d88c6b0365862#chunk-2 ; dsid_6c368104d2c24d26847d1701af6587b8#chunk-0]\n\nThe default size limits for file uploads and total request size for the new multipart upload support on the OpenAI-compatible API endpoints are 10MiB per file and 50MiB per request. [dsid_b84d5dfc57f640e58aceaad4bdff2e65#chunk-1 ; dsid_89a8364e0ee342c891ff9b512a2950be#chunk-1]\n\nSequential uploader fanout can cause unbalanced tenant quota exhaustion and opaque 429s. [dsid_088f59e7eacf4e718bad7afeb73debb6#chunk-0 ; dsid_088f59e7eacf4e718bad7afeb73debb6#chunk-2]",
+    "document_ids": [
+      "dsid_ae068ee4aa9640159427cd941bef0238",
+      "dsid_11c006ffa5e64698b07d88c6b0365862",
+      "dsid_6c368104d2c24d26847d1701af6587b8",
+      "dsid_b84d5dfc57f640e58aceaad4bdff2e65",
+      "dsid_89a8364e0ee342c891ff9b512a2950be",
+      "dsid_088f59e7eacf4e718bad7afeb73debb6",
+      "dsid_748bf265bdf04327a2647ad2f1735dea",
+      "dsid_db4005462dbf49dc94061f157615a333",
+      "dsid_2ff26df8c6424df2a8290d85d72615ea",
+      "dsid_03676303223a4ee1a26fb665cc95c475"
+    ],
+    "citations": [
+      {
+        "citation_id": "09884971-38cd-f8d0-3c1b-7d2fd3f264c7",
+        "document_id": "dsid_ae068ee4aa9640159427cd941bef0238",
+        "chunk_index": 0,
+        "source": "github",
+        "title": "add multipart/form-data handling, strict content-type validation, and payload limit enforcement for API tool/file inputs",
+        "path": "github/pr-18421-multipart-file-validation-limits.json",
+        "excerpt": "## description\nMotivation: users integrating tool/function calling and file uploads via the OpenAI-compatibility endpoints were sending a wide variety of content-types and very large multipart requests which caused inconsistent runtime behavior, high memory pressure, and unexpected acceptance of unsupported payloads. This PR introduces a focused, backwards-c\u2026"
+      },
+      {
+        "citation_id": "d48efaa8-48c6-3ee9-110f-e5f344f95c76",
+        "document_id": "dsid_ae068ee4aa9640159427cd941bef0238",
+        "chunk_index": 1,
+        "source": "github",
+        "title": "add multipart/form-data handling, strict content-type validation, and payload limit enforcement for API tool/file inputs",
+        "path": "github/pr-18421-multipart-file-validation-limits.json",
+        "excerpt": "- parser: runtime/multipart/stream_parser.py - validator: api/validation/multipart_validator.py - compat layer: api/openai_compat/input_adapter.py - config: config/defaults/multipart.yaml - docs: docs/openai-compat/multipart.md - tests: tests/unit/test_multipart_parser.py, tests/integration/test_openai_compat_multipart.py Error shape examples (structured out\u2026"
+      },
+      {
+        "citation_id": "90e7257b-75e2-0a6e-be2c-d71971d1122e",
+        "document_id": "dsid_11c006ffa5e64698b07d88c6b0365862",
+        "chunk_index": 2,
+        "source": "slack",
+        "title": "eng-oncall",
+        "path": "slack/incidents/1849990123-live-shape-and-sdk-mitigation.json",
+        "excerpt": "low-priority background inference jobs and enabling soft-queue enforcement now. Observability: queue length down ~40% after node add.\nSam: small addition for streaming clients \u2014 recommend that SDKs default to a 10s inactivity heartbeat and, on stream error, attempt resume with resume_token if server returns one. If not available, surface partial result and g\u2026"
+      },
+      {
+        "citation_id": "34ba3af0-2279-46a7-2ac8-c7085404ccee",
+        "document_id": "dsid_6c368104d2c24d26847d1701af6587b8",
+        "chunk_index": 0,
+        "source": "slack",
+        "title": "eng-releases",
+        "path": "slack/eng-releases/1842501234-registry-publish-quarantine-hold.json",
+        "excerpt": "## messages\ndeploy-bot: image publish started for inference-service:v3.4.1-rc (sha: 9f3a1d2) -> staging\njen: heads-up, this is the RC with the new KV-cache change. expected size ~1.8GB\nkevin: what registry? ghcr or our internal mirror?\ndeploy-bot: pushing to ghcr.io/redwood/inference:staging-v3.4.1-rc\nops-ci: build log: https://ci.internal/redwood/12345 \u2014 st\u2026"
+      },
+      {
+        "citation_id": "96c42cbd-ef98-78fa-163b-efe97894185a",
+        "document_id": "dsid_b84d5dfc57f640e58aceaad4bdff2e65",
+        "chunk_index": 1,
+        "source": "hubspot",
+        "title": "Briefloom AI",
+        "path": "hubspot/company-briefloom-ai.json",
+        "excerpt": "## performance_requirements\nmedian latency <600ms for 512-token summary\np95 <900ms for normal load\nconcurrent requests ~10-20 during peak\n\n## billing_and_pricing_concerns\nwant predictable unit cost for summary calls\ntrial credit burn rate \u2014 request for guidance on batching/caching to reduce cost\n\n## model_preferences\nopen models preferred\nsmall-medium (7B-13\u2026"
+      },
+      {
+        "citation_id": "1a201bf7-16b6-e303-eb5a-b5fd2adcd57e",
+        "document_id": "dsid_89a8364e0ee342c891ff9b512a2950be",
+        "chunk_index": 1,
+        "source": "slack",
+        "title": "eng-platform",
+        "path": "slack/eng-platform/1777777777-canary-percent-stagger-ui-api-debate.json",
+        "excerpt": "krishna rao: telemetry gating \u2014 we need an agreed set of guard metrics and thresholds. my proposal: request_error_rate (5xx + 4xx-expected) delta > 2x baseline, p95 latency increase > 30% and conversation-quality regression (if available) flagged by evals. any one trigger -> pause and roll back option surfaced.\n\nzach tanner: +1 on those metrics. also add tok\u2026"
+      },
+      {
+        "citation_id": "76853f35-c69c-e93a-2e02-4bbbe18d5ee6",
+        "document_id": "dsid_088f59e7eacf4e718bad7afeb73debb6",
+        "chunk_index": 0,
+        "source": "jira",
+        "title": "Sequential uploader fanout causing unbalanced tenant quota exhaustion and opaque 429s",
+        "path": "jira/customer-support/SUP-520121-sequential-request-fanout-causing-unbalanced-quota.json",
+        "excerpt": "## description\nIssue summary:\\nCustomer BrightAnalytics reports repeated 429s on bulk ingest job runs that are implemented as a short sequential uploader (single worker) which issues signed-url requests to a callback endpoint. The traffic pattern is serial but results in bursty upstream routing and tenant quota depletion.\\n\\nImpact:\\n- Several production dat\u2026"
+      },
+      {
+        "citation_id": "e6a3a81d-aa21-0a06-608c-38cebaba918c",
+        "document_id": "dsid_088f59e7eacf4e718bad7afeb73debb6",
+        "chunk_index": 2,
+        "source": "jira",
+        "title": "Sequential uploader fanout causing unbalanced tenant quota exhaustion and opaque 429s",
+        "path": "jira/customer-support/SUP-520121-sequential-request-fanout-causing-unbalanced-quota.json",
+        "excerpt": "## investigation_notes\nChecked tenant refill logs for brightanalytics-prod: observed refill interval of 60s with burst bucket of 600 tokens. Multiple processes (orchestrator health probes, signed-url confirmation calls, and an internal telemetry heartbeat) were emitting requests in the same refill window leading to cumulative consumption exceeding bucket cap\u2026"
+      }
+    ],
+    "latency_ms": {
+      "embedding": 8.717,
+      "qdrant_search": 84.539,
+      "rerank": 2097.781,
+      "retrieval_total": 2191.037,
+      "generation": 70024.957,
+      "total": 72216.027
+    }
+  },
+  {
+    "question_id": "qst_0002",
+    "answer": "A new metric 'stream.timebox_finalized' with labels route/model was added to track when server-side streaming sessions get finalized due to hitting the time limit. [dsid_9550250a59e74f1bbd5612480b2e7100#chunk-1 ; dsid_9550250a59e74f1bbd5612480b2e7100#chunk-0]",
+    "document_ids": [
+      "dsid_9550250a59e74f1bbd5612480b2e7100",
+      "dsid_98b14b62c93a4e67baea9f3272f0f1b1",
+      "dsid_055f21adb7094f90b872fa389b7aa6b8",
+      "dsid_7eab14ecd9d740839c3b10e13e790888",
+      "dsid_4d9809d2fb664cdfaba27f67ff9c0150",
+      "dsid_9da5a60ed2de4eba99e02e22f7837982",
+      "dsid_b4ff100a4f984d87a39a44b9e4f6197a",
+      "dsid_72371f0c7b294ac48903620f2591ff25",
+      "dsid_929cde4f83fa41c9a7d25c559300c12e"
+    ],
+    "citations": [
+      {
+        "citation_id": "e464ae4f-3ae6-925f-ddf3-52f2f6a9e80b",
+        "document_id": "dsid_9550250a59e74f1bbd5612480b2e7100",
+        "chunk_index": 1,
+        "source": "github",
+        "title": "introduce-server-timebox-and-idempotent-cancel-fallbacks-for-streaming-compat",
+        "path": "github/pr-129874-timebox-abort-idempotency-resume-openai-compat.json",
+        "excerpt": "## review_comments\nAva Chen (2026-02-19): Nice approach. Two asks: 1) can we make the default timebox conservative (eg 30s) and 2) add metrics for timebox-triggered finalizations so SRE can track this?\nMarcus Li (2026-02-19): Thanks Ava. Default is 30s in the flags; added metric 'stream.timebox_finalized' with labels route/model; will push change.\nDiego Mart\u2026"
+      },
+      {
+        "citation_id": "a92d484e-ceca-8177-6c70-c6269d83396e",
+        "document_id": "dsid_9550250a59e74f1bbd5612480b2e7100",
+        "chunk_index": 0,
+        "source": "github",
+        "title": "introduce-server-timebox-and-idempotent-cancel-fallbacks-for-streaming-compat",
+        "path": "github/pr-129874-timebox-abort-idempotency-resume-openai-compat.json",
+        "excerpt": "## description\nContext: production customers observed cases where long lived streaming sessions (tool calls + structured output) were left in indeterminate states after a client network disconnect or a client-initiated Cancel. Motivation: we need a predictable server-side safety net that bounds resource residency time, ensures tool-call idempotency when retr\u2026"
+      }
+    ],
+    "latency_ms": {
+      "embedding": 32.559,
+      "qdrant_search": 105.427,
+      "rerank": 2319.24,
+      "retrieval_total": 2457.225,
+      "generation": 28189.256,
+      "total": 30646.539
+    }
+  }
+]

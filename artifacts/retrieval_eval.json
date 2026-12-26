@@ -1,0 +1,25 @@
+{
+  "mode": "retrieval_only",
+  "questions": 20,
+  "errors": 0,
+  "retrieval_questions": 20,
+  "retrieval": {
+    "context_recall": 1.0,
+    "context_precision": 0.1337
+  },
+  "retrieval_by_question_type": {
+    "basic": {
+      "context_recall": 1.0,
+      "context_precision": 0.1337
+    }
+  },
+  "latency_ms": {
+    "p50": 2248.278,
+    "p95": 3204.036,
+    "p99": 4102.996
+  },
+  "generation_factuality": {
+    "status": "run the benchmark's official metrics_based_eval on answers_path",
+    "answers_path": "artifacts/retrieval_answers.jsonl"
+  }
+}
